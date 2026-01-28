@@ -17,7 +17,17 @@
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "test:e2e": "jest --config ./test/jest-e2e.json"
+    "test:e2e": "jest --config ./test/jest-e2e.json",
+    "typeorm": "cross-env NODE_ENV=development ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js -d src/database/data-source.ts",
+    
+    "typeorm:dev": "cross-env NODE_ENV=development ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js -d src/database/data-source.ts",
+    "typeorm:prod": "cross-env NODE_ENV=production ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js -d src/database/data-source.ts",
+    "migration:generate": "npm run typeorm:dev -- migration:generate src/database/migrations/Init",
+    "migration:generate:prod": "npm run typeorm:prod -- migration:generate src/database/migrations/Init",
+    "migration:run": "npm run typeorm:dev -- migration:run",
+    "migration:run:prod": "npm run typeorm:prod -- migration:run",
+    "migration:revert": "npm run typeorm:dev -- migration:revert",
+    "migration:revert:prod": "npm run typeorm:prod -- migration:revert"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",
@@ -26,7 +36,10 @@
     "@nestjs/platform-express": "^11.0.1",
     "@nestjs/typeorm": "^11.0.0",
     "@supabase/supabase-js": "^2.93.1",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.3",
     "cross-env": "^10.1.0",
+    "dotenv": "^17.2.3",
     "pg": "^8.17.2",
     "pg-query-stream": "^4.11.2",
     "reflect-metadata": "^0.2.2",
@@ -43,6 +56,7 @@
     "@types/jest": "^30.0.0",
     "@types/node": "^22.10.7",
     "@types/supertest": "^6.0.2",
+    "dotenv-cli": "^11.0.0",
     "eslint": "^9.18.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.5",
@@ -55,6 +69,7 @@
     "ts-loader": "^9.5.2",
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
+    "typeorm-ts-node-commonjs": "^0.3.20",
     "typescript": "^5.7.3",
     "typescript-eslint": "^8.20.0"
   },

@@ -13,10 +13,10 @@ export class UserEntry {
   id: string;
 
   @Column({ type: 'text', nullable: true })
-  email: string;
+  email: string | null;
 
   @Index({ unique: true })
-  @Column({ type: 'text', nullable: false })
+  @Column({ type: 'text', nullable: true })
   username: string;
 
   @Column({ type: 'text', default: 'new User' })
