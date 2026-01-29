@@ -13,6 +13,7 @@ import { AuthModule } from './auth/auth.module';
       envFilePath: `.env.${process.env.NODE_ENV ?? 'development'}`,
     }),
     TypeOrmModule.forRootAsync({
+      imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (cnf: ConfigService) => typeORMConfig(cnf),
     }),
