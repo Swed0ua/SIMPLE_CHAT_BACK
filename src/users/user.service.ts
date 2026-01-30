@@ -1,5 +1,5 @@
 import { Repository } from 'typeorm';
-import { UserEntry } from './entries/user.entry';
+import { UserEntity } from './entries/user.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ConflictException, Injectable } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -7,11 +7,11 @@ import { CreateUserDto } from './dto/create-user.dto';
 @Injectable()
 export class UserService {
   constructor(
-    @InjectRepository(UserEntry)
-    private readonly userRepo: Repository<UserEntry>,
+    @InjectRepository(UserEntity)
+    private readonly userRepo: Repository<UserEntity>,
   ) {}
 
-  async getOrCreate(id: string, email: string | null): Promise<UserEntry> {
+  async getOrCreate(id: string, email: string | null): Promise<UserEntity> {
     await this.userRepo.upsert(
       {
         id,
@@ -40,7 +40,7 @@ export class UserService {
     }
   }
 
-  async search(query: string): Promise<UserEntry[]> {
+  async search(query: string): Promise<UserEntity[]> {
     return await this.userRepo
       .createQueryBuilder('u')
       .where('u.username ILIKE :q', { q: `%${query}%` })

@@ -17,7 +17,7 @@ export const databaseConfigBuilder = (cnf: {
     database: cnf.database,
     synchronize: false,
     logging: false,
-    entities: [__dirname + '/../**/*.entry{.ts,.js}'],
+    entities: [__dirname + '/../**/*.entity{.ts,.js}'],
     migrations: [__dirname + '/migrations/*{.ts,.js}'],
     migrationsTableName: 'migrations',
   };
