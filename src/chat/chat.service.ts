@@ -1,5 +1,5 @@
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, In, Repository } from 'typeorm';
 import { ChatEntity } from './entries/chat.entity';
 import { ChatMembersEntity } from './entries/chat-members.entity';
 import {
@@ -7,7 +7,12 @@ import {
   ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
-import { ChatMemberRole, ChatType } from './types/chat.types';
+import {
+  AddMemberResponse,
+  AddMemberStatus,
+  ChatMemberRole,
+  ChatType,
+} from './types/chat.types';
 
 export class ChatService {
   constructor(
@@ -122,8 +127,113 @@ export class ChatService {
   }
 
   // TODO: Implement crate Group Chat func
+  async createGroup(
+    currentUserId: string,
+    title: string,
+    memberIds: string[],
+  ): Promise<ChatEntity> {
+    const uniqIds = Array.from(new Set(memberIds)).filter(
+      id => id !== currentUserId,
+    );
+    const cleanTitle = (title ?? '').trim();
+    if (!cleanTitle) new BadRequestException('Title is required');
+
+    const allMemberIds = [currentUserId, ...uniqIds];
+
+    return await this.dataSource.transaction(async em => {
+      const chatRepo = em.getRepository(ChatEntity);
+      const memberRepo = em.getRepository(ChatMembersEntity);
+
+      const chat = await chatRepo.save(
+        chatRepo.create({
+          type: ChatType.GROUP,
+          title: cleanTitle,
+          createdById: currentUserId,
+        }),
+      );
+
+      await memberRepo.insert(
+        allMemberIds.map(uid => {
+          return {
+            chatId: chat.id,
+            userId: uid,
+            role:
+              uid === currentUserId
+                ? ChatMemberRole.ADMIN
+                : ChatMemberRole.MEMBER,
+          };
+        }),
+      );
+
+      return chat;
+    });
+  }
 
   // TODO: Implement addMember func
+  async addMember(
+    currentUserId: string,
+    chatId: string,
+    userIdsToAdd: string[],
+  ): Promise<AddMemberResponse> {
+    const response: AddMemberResponse = {};
+    const chat = await this.chatsRepo.findOne({ where: { id: chatId } });
+    if (!chat) throw new NotFoundException('Chat not found');
+
+    if (chat.type !== ChatType.GROUP)
+      throw new BadRequestException('Only group chats can be updated');
+    await this._assertChatAdmin(chatId, currentUserId);
+
+    const uniqIds: string[] = Array.from(new Set(userIdsToAdd))
+      .map(id => (id ?? '').trim())
+      .filter(id => id && id !== currentUserId && id !== '');
+
+    if (uniqIds.length === 0)
+      throw new BadRequestException('No valid user IDs to add');
+
+    await this.dataSource.transaction(async em => {
+      const memberRepo = em.getRepository(ChatMembersEntity);
+      const toInsert: ChatMembersEntity[] = [];
+
+      const existings = await memberRepo.find({
+        where: { chatId, userId: In(uniqIds) },
+      });
+
+      const existingMap = new Map(existings.map(e => [e.userId, e]));
+
+      for (const uid of uniqIds) {
+        if (existingMap.has(uid)) {
+          response[uid] = {
+            status: AddMemberStatus.EXISTING,
+            role: existingMap.get(uid)?.role ?? null,
+          };
+        } else {
+          const roleToAssign = ChatMemberRole.MEMBER;
+          toInsert.push(
+            memberRepo.create({
+              chatId,
+              userId: uid,
+              role: roleToAssign,
+            }),
+          );
+          response[uid] = {
+            status: AddMemberStatus.ADDED,
+            role: roleToAssign,
+          };
+        }
+      }
+      if (toInsert.length > 0) {
+        // INFO: This avoid the error duplicate key if user is already a member
+        await memberRepo
+          .createQueryBuilder()
+          .insert()
+          .into(ChatMembersEntity)
+          .values(toInsert)
+          .orIgnore()
+          .execute();
+      }
+    });
+    return response;
+  }
 
   // TODO: Implement removeMember func
 
