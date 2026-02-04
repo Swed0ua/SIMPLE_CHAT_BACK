@@ -229,8 +229,55 @@ export class ChatService {
   }
 
   // TODO: Implement removeMember func
+  async removeMember(
+    currentUserId: string,
+    chatId: string,
+    userIdToRemove: string,
+  ) {
+    if (currentUserId === userIdToRemove)
+      throw new BadRequestException('Cannot remove yourself from the chat');
 
-  // TODO: Implement setMemberRole func
+    const chat = await this.chatsRepo.findOne({ where: { id: chatId } });
+    if (!chat) throw new NotFoundException('Chat not found');
 
-  // TODO: Implement leave func
+    if (chat.type !== ChatType.GROUP)
+      throw new BadRequestException('Only group chats can be updated');
+    await this._assertChatAdmin(chatId, currentUserId);
+
+    await this.membersRepo.delete({ chatId, userId: userIdToRemove });
+    return { ok: true };
+  }
+
+  async setMemberRole(
+    currentUserId: string,
+    chatId: string,
+    userId: string,
+    role: ChatMemberRole,
+  ): Promise<ChatMembersEntity> {
+    const chat = await this.chatsRepo.findOne({ where: { id: chatId } });
+    if (!chat) throw new NotFoundException('Chat not found');
+
+    if (chat.type !== ChatType.GROUP)
+      throw new BadRequestException('Only group chats can be updated');
+
+    await this._assertChatAdmin(chatId, currentUserId);
+
+    const member = await this.membersRepo.findOne({
+      where: { chatId, userId },
+    });
+    if (!member) throw new NotFoundException('Member not found');
+
+    member.role = role;
+    return this.membersRepo.save(member);
+  }
+
+  async leave(currentUserId: string, chatId: string): Promise<{ ok: boolean }> {
+    await this._assertChatMember(chatId, currentUserId);
+    const chat = await this.chatsRepo.findOneByOrFail({ id: chatId });
+    if (chat.type === ChatType.DIRECT) {
+      throw new BadRequestException('Cannot leave a direct chat');
+    }
+    await this.membersRepo.delete({ chatId, userId: currentUserId });
+    return { ok: true };
+  }
 }

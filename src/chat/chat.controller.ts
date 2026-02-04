@@ -1,4 +1,14 @@
-import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { SupabaseAuthGuard } from 'src/auth/supabase-auth.guard';
 import { ChatService } from './chat.service';
 import {
@@ -7,6 +17,7 @@ import {
 } from 'src/common/decorators/curent-user.decorator';
 import { CreateDirectChatDto, CreateGroupChatDto } from './dto/create-chat.dto';
 import { AddMemberDto } from './dto/add-member.dto';
+import { SetMemberRoleDto } from './dto/set-member-role.dto';
 
 @UseGuards(SupabaseAuthGuard)
 @Controller('chats')
@@ -45,5 +56,32 @@ export class ChatController {
     @Body() dto: AddMemberDto,
   ) {
     return this.chatService.addMembers(user.id, dto.chatId, dto.userIds);
+  }
+
+  @Patch('member/role')
+  setMemberRole(
+    @CurrentUser() user: CurrentUserPayload,
+    @Body() dto: SetMemberRoleDto,
+  ) {
+    return this.chatService.setMemberRole(
+      user.id,
+      dto.chatId,
+      dto.userId,
+      dto.role,
+    );
+  }
+
+  @Delete('member')
+  removeMember(
+    @CurrentUser() user: CurrentUserPayload,
+    @Param('chatId') chatId: string,
+    @Param('userId') userId: string,
+  ) {
+    return this.chatService.removeMember(user.id, chatId, userId);
+  }
+
+  @Delete(':id/leave')
+  leave(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
+    return this.chatService.leave(user.id, id);
   }
 }
