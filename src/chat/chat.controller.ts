@@ -5,7 +5,8 @@ import {
   CurrentUser,
   type CurrentUserPayload,
 } from 'src/common/decorators/curent-user.decorator';
-import { CreateDirectChatDto } from './dto/create-chat.dto';
+import { CreateDirectChatDto, CreateGroupChatDto } from './dto/create-chat.dto';
+import { AddMemberDto } from './dto/add-member.dto';
 
 @UseGuards(SupabaseAuthGuard)
 @Controller('chats')
@@ -28,5 +29,21 @@ export class ChatController {
     @Body() dto: CreateDirectChatDto,
   ) {
     return this.chatService.createDirectChat(user.id, dto.otherUserId);
+  }
+
+  @Post('group')
+  createGroup(
+    @CurrentUser() user: CurrentUserPayload,
+    @Body() dto: CreateGroupChatDto,
+  ) {
+    return this.chatService.createGroup(user.id, dto.title, dto.memberIds);
+  }
+
+  @Post('members')
+  addMembers(
+    @CurrentUser() user: CurrentUserPayload,
+    @Body() dto: AddMemberDto,
+  ) {
+    return this.chatService.addMembers(user.id, dto.chatId, dto.userIds);
   }
 }

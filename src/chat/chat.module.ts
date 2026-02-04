@@ -5,6 +5,7 @@ import { ChatEntity } from './entries/chat.entity';
 import { ChatService } from './chat.service';
 import { ChatMembersEntity } from './entries/chat-members.entity';
 import { AuthModule } from 'src/auth/auth.module';
+import { ChatMembershipService } from './chat-membership.service';
 
 @Module({
   imports: [
@@ -12,7 +13,7 @@ import { AuthModule } from 'src/auth/auth.module';
     AuthModule,
   ],
   controllers: [ChatController],
-  providers: [ChatService],
-  exports: [ChatService],
+  providers: [ChatService, ChatMembershipService],
+  exports: [ChatService, ChatMembershipService],
 })
 export class ChatModule {}

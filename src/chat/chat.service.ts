@@ -4,7 +4,7 @@ import { ChatEntity } from './entries/chat.entity';
 import { ChatMembersEntity } from './entries/chat-members.entity';
 import {
   BadRequestException,
-  ForbiddenException,
+  Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import {
@@ -13,13 +13,16 @@ import {
   ChatMemberRole,
   ChatType,
 } from './types/chat.types';
+import { ChatMembershipService } from './chat-membership.service';
 
+@Injectable()
 export class ChatService {
   constructor(
     @InjectRepository(ChatEntity)
     private readonly chatsRepo: Repository<ChatEntity>,
     @InjectRepository(ChatMembersEntity)
     private readonly membersRepo: Repository<ChatMembersEntity>,
+    private readonly chatMembershipService: ChatMembershipService,
     private readonly dataSource: DataSource,
   ) {}
 
@@ -27,22 +30,14 @@ export class ChatService {
     chatId: string,
     userId: string,
   ): Promise<ChatMembersEntity> {
-    const m = await this.membersRepo.findOne({ where: { chatId, userId } });
-    if (!m) {
-      throw new ForbiddenException('Not a member of this chat');
-    }
-    return m;
+    return this.chatMembershipService.assertChatMember(chatId, userId);
   }
 
   private async _assertChatAdmin(
     chatId: string,
     userId: string,
   ): Promise<ChatMembersEntity> {
-    const m = await this._assertChatMember(chatId, userId);
-    if (m.role !== ChatMemberRole.ADMIN) {
-      throw new ForbiddenException('Admin access required');
-    }
-    return m;
+    return this.chatMembershipService.assertChatAdmin(chatId, userId);
   }
 
   async listForUser(currentUserId: string): Promise<ChatEntity[]> {
@@ -126,7 +121,6 @@ export class ChatService {
     });
   }
 
-  // TODO: Implement crate Group Chat func
   async createGroup(
     currentUserId: string,
     title: string,
@@ -169,8 +163,7 @@ export class ChatService {
     });
   }
 
-  // TODO: Implement addMember func
-  async addMember(
+  async addMembers(
     currentUserId: string,
     chatId: string,
     userIdsToAdd: string[],

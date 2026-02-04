@@ -1,6 +1,11 @@
-import { IsUUID } from 'class-validator';
+import { ArrayUnique, IsArray, IsUUID } from 'class-validator';
 
 export class AddMemberDto {
   @IsUUID()
-  userId: string;
+  chatId: string;
+
+  @IsArray()
+  @ArrayUnique()
+  @IsUUID('all', { each: true })
+  userIds: string[];
 }

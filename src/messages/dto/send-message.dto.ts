@@ -5,4 +5,5 @@ export class SendMessageDto {
   @IsString()
   @Length(1, 400)
   text?: string | null;
+  // TODO: add attachments
 }
