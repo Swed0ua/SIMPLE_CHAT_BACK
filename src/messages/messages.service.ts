@@ -71,7 +71,7 @@ export class MessagesService {
 
       const msg = await messageRepo.save(
         messageRepo.create({
-          chat,
+          chatId,
           senderId: currentUserId,
           text: cleanedText,
         }),

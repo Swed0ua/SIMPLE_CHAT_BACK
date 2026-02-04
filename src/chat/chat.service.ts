@@ -124,7 +124,7 @@ export class ChatService {
   async createGroup(
     currentUserId: string,
     title: string,
-    memberIds: string[],
+    memberIds: string[] = [],
   ): Promise<ChatEntity> {
     const uniqIds = Array.from(new Set(memberIds)).filter(
       id => id !== currentUserId,

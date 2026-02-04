@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { MessagesService } from './messages.service';
 import {
   CurrentUser,
@@ -6,7 +14,9 @@ import {
 } from 'src/common/decorators/curent-user.decorator';
 import { GetMessagesDto } from './dto/get-messages.dto';
 import { SendMessageDto } from './dto/send-message.dto';
+import { SupabaseAuthGuard } from 'src/auth/supabase-auth.guard';
 
+@UseGuards(SupabaseAuthGuard)
 @Controller('chats/:chatId/messages')
 export class MessagesController {
   constructor(private readonly messagesService: MessagesService) {}
