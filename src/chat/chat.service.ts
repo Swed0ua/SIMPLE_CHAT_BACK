@@ -163,6 +163,16 @@ export class ChatService {
     });
   }
 
+  async getRoomMembers(
+    currentUserId: string,
+    roomId: string,
+  ): Promise<ChatMembersEntity[]> {
+    // TODO: Implement check if the user is a member of the room when room is secret
+    // And possibly check if the room not Direct
+    // await this._assertChatMember(roomId, currentUserId);
+    return this.membersRepo.find({ where: { chatId: roomId } });
+  }
+
   async addMembers(
     currentUserId: string,
     chatId: string,
@@ -228,7 +238,6 @@ export class ChatService {
     return response;
   }
 
-  // TODO: Implement removeMember func
   async removeMember(
     currentUserId: string,
     chatId: string,

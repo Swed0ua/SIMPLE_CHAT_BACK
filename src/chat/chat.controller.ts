@@ -50,8 +50,16 @@ export class ChatController {
     return this.chatService.createGroup(user.id, dto.title, dto.memberIds);
   }
 
+  @Get('room/:id/members')
+  getRoomMembers(
+    @CurrentUser() user: CurrentUserPayload,
+    @Param('id') roomId: string,
+  ) {
+    return this.chatService.getRoomMembers(user.id, roomId);
+  }
+
   @Post('members')
-  addMembers(
+  addMembersToRoom(
     @CurrentUser() user: CurrentUserPayload,
     @Body() dto: AddMemberDto,
   ) {
@@ -59,7 +67,7 @@ export class ChatController {
   }
 
   @Patch('member/role')
-  setMemberRole(
+  setMemberRoleInRoom(
     @CurrentUser() user: CurrentUserPayload,
     @Body() dto: SetMemberRoleDto,
   ) {
@@ -71,8 +79,8 @@ export class ChatController {
     );
   }
 
-  @Delete('member')
-  removeMember(
+  @Delete(':chatId/member/:userId')
+  removeMemberFromRoom(
     @CurrentUser() user: CurrentUserPayload,
     @Param('chatId') chatId: string,
     @Param('userId') userId: string,
@@ -81,7 +89,10 @@ export class ChatController {
   }
 
   @Delete(':id/leave')
-  leave(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
+  leaveFromRoom(
+    @CurrentUser() user: CurrentUserPayload,
+    @Param('id') id: string,
+  ) {
     return this.chatService.leave(user.id, id);
   }
 }
